@@ -12,6 +12,11 @@ describe("sitemap", () => {
     expect(xml).not.toContain("<lastmod>");
   });
 
+  it("uses the CMS update date as lastmod", () => {
+    const xml = buildSitemapXml([{ slug: "a", updated: "2026-11-13T08:00:00.000Z" }]);
+    expect(xml).toContain("/blog/a</loc><lastmod>2026-11-13T08:00:00.000Z</lastmod>");
+  });
+
   it("includes every article returned across paginated CMS results", async () => {
     const posts = Array.from({ length: 105 }, (_, index) => ({ slug: `post-${index + 1}` }));
     const response = await createSitemapHandler(async () => posts)();

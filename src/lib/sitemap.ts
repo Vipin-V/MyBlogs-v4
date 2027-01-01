@@ -1,6 +1,6 @@
 const BASE_URL = "https://blog.vipinv.dev";
 
-type SitemapPost = { slug: string };
+type SitemapPost = { slug: string; updated?: string };
 
 function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -8,15 +8,15 @@ function escapeXml(value: string): string {
 }
 
 export function buildSitemapXml(posts: SitemapPost[]): string {
-  const entries: { loc: string; changefreq?: string; priority?: string }[] = [
+  const entries: { loc: string; lastmod?: string | undefined; changefreq?: string; priority?: string }[] = [
     { loc: `${BASE_URL}/`, changefreq: "daily", priority: "1.0" },
     { loc: `${BASE_URL}/about`, changefreq: "monthly", priority: "0.7" },
-    ...posts.map((post) => ({ loc: `${BASE_URL}/blog/${encodeURIComponent(post.slug)}` })),
+    ...posts.map((post) => ({ loc: `${BASE_URL}/blog/${encodeURIComponent(post.slug)}`, lastmod: post.updated })),
   ];
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries.map(({ loc, changefreq, priority }) => `  <url><loc>${escapeXml(loc)}</loc>${changefreq ? `<changefreq>${changefreq}</changefreq>` : ""}${priority ? `<priority>${priority}</priority>` : ""}</url>`).join("\n")}
+${entries.map(({ loc, lastmod, changefreq, priority }) => `  <url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}${changefreq ? `<changefreq>${changefreq}</changefreq>` : ""}${priority ? `<priority>${priority}</priority>` : ""}</url>`).join("\n")}
 </urlset>`;
 }
 

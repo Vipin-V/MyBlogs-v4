@@ -5,6 +5,6 @@ export const edgeCacheHeaders = ({
 }: {
   loaderData?: unknown;
 }): Record<string, string> =>
-  loaderData
+  loaderData && !(loaderData as { error?: unknown }).error
     ? { "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=21600" }
     : {};

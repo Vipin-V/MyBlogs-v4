@@ -29,11 +29,13 @@ export const Route = createFileRoute("/")({
   loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
   // Await posts so the first HTML already holds the cards and LCP image (streaming them cost ~2s of LCP render delay).
   loader: async ({ context, deps }) => {
-    const [, origin] = await Promise.all([
+    const [data, origin] = await Promise.all([
       context.queryClient.ensureQueryData(postsQueryOptions),
       getRequestOrigin(),
     ]);
-    return { search: deps, origin };
+    // Out-of-range pages show the last page, so the canonical must name that one.
+    const { page } = selectPosts(data.posts, deps.q, "All", deps.page);
+    return { search: { ...deps, page }, origin, error: data.error };
   },
   notFoundComponent: () => <FeedMessage title="Page not found">This blog page doesn't exist.</FeedMessage>,
   component: BlogIndex,
@@ -48,15 +50,16 @@ export const Route = createFileRoute("/")({
     const canonicalPath = pageNum > 1 ? `/?page=${pageNum}` : "/";
     const canonicalUrl = origin + canonicalPath;
     const ogImage = `${origin}/og-image.jpg`;
+    const title = pageNum > 1 ? `Blogs · Page ${pageNum} · Vipin V` : "Blogs · Vipin V";
     return {
       meta: [
-        { title: "Blogs · Vipin V" },
+        { title },
         {
           name: "description",
           content:
             "Blogs by Vipin V on tech, ideas, memories, projects and travel.",
         },
-        { property: "og:title", content: "Blogs · Vipin V" },
+        { property: "og:title", content: title },
         {
           property: "og:description",
           content: "Blogs by Vipin V on tech, ideas, memories, projects and travel.",
@@ -69,7 +72,7 @@ export const Route = createFileRoute("/")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:image", content: ogImage },
         { name: "author", content: "Vipin V" },
-        ...(loaderData?.search.q ? [{ name: "robots", content: "noindex, follow" }] : []),
+        ...(loaderData?.search.q || loaderData?.error ? [{ name: "robots", content: "noindex, follow" }] : []),
       ],
       links: [{ rel: "canonical", href: canonicalUrl }],
       scripts: [{

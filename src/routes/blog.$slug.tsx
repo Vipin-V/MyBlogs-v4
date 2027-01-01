@@ -34,7 +34,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const { post, origin } = loaderData;
     const url = `${origin}/blog/${params.slug}`;
     const title = `${post.title} · Vipin V`;
-    const image = post.image ? [{ property: "og:image", content: post.image }, { name: "twitter:image", content: post.image }] : [];
+    const shareImage = post.image ?? `${origin}/og-image.jpg`;
     return {
       meta: [
         { title },
@@ -46,16 +46,18 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "article:published_time", content: post.date },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "author", content: post.author },
-        ...image,
+        ...(post.updated ? [{ property: "article:modified_time", content: post.updated }] : []),
+        { property: "og:image", content: shareImage },
+        { name: "twitter:image", content: shareImage },
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [{
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
-          description: post.description, image: post.image ?? undefined, datePublished: post.date,
+          description: post.description, image: shareImage, datePublished: post.date, dateModified: post.updated,
           keywords: post.tags.join(", "), url, author: { "@type": "Person", name: post.author, url: `${origin}/about` },
-        }),
+        }).replace(/</g, "\\u003c"),
       }],
     };
   },
@@ -156,7 +158,7 @@ function PostPage() {
       </header>
       {post.image && (
         <div className="relative border-b border-border p-2 sm:p-4">
-          <img src={post.image} alt="" fetchPriority="high" className="aspect-video w-full rounded-lg border border-dashed border-border object-cover" />
+          <img src={post.image} alt={post.title} fetchPriority="high" className="aspect-video w-full rounded-lg border border-dashed border-border object-cover" />
         </div>
       )}
       <div className="relative px-4 py-10">

@@ -12,6 +12,7 @@ export type BlogPost = {
   title: string;
   description: string;
   date: string;
+  updated?: string;
   tags: string[];
   image: string | null;
   readingMinutes: number;
@@ -20,7 +21,7 @@ export type BlogPostDetail = BlogPost & { content: string; author: string };
 
 type WispPost = {
   slug: string; title: string; description: string | null; image: string | null;
-  publishedAt: string | null; createdAt: string; content?: string;
+  publishedAt: string | null; createdAt: string; updatedAt?: string; content?: string;
   tags: { name: string }[]; author?: { name: string };
 };
 
@@ -58,6 +59,7 @@ function toPost(p: WispPost, content = ""): BlogPost {
     title: p.title.replace(/\u00a0/g, " ").trim(),
     description: p.description ?? "",
     date: p.publishedAt ?? p.createdAt,
+    ...(p.updatedAt ? { updated: p.updatedAt } : {}),
     tags: p.tags.map((t) => t.name),
     image: p.image,
     readingMinutes: content ? estimateReadingMinutes(content) : Math.max(1, Math.round((p.description?.length ?? 0) / 200)),
