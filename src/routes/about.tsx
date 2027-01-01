@@ -1,10 +1,12 @@
 import shareImage from "@/assets/vipin-blog-share.jpg.asset.json";
 import { getRequestOrigin } from "@/lib/origin.functions";
+import { edgeCacheHeaders } from "@/lib/edge-cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { CrossMark } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
+  headers: edgeCacheHeaders,
   errorComponent: () => (
     <div className="mx-auto w-full max-w-3xl border-x border-border px-4 py-16">
       <p className="font-mono text-sm text-muted-foreground">

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUp, Clock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getPost } from "@/lib/wisp.functions";
 import { getRequestOrigin } from "@/lib/origin.functions";
+import { edgeCacheHeaders } from "@/lib/edge-cache";
 import { CrossMark } from "@/components/site-chrome";
 import { PostComments } from "@/components/post-comments";
 import { usePostGalleries } from "@/hooks/use-post-galleries";
@@ -58,6 +59,7 @@ export const Route = createFileRoute("/blog/$slug")({
       }],
     };
   },
+  headers: edgeCacheHeaders,
   component: PostPage,
   pendingComponent: PostSkeleton,
   pendingMs: 150,

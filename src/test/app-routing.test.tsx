@@ -14,4 +14,14 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("leaves default search values out of the home URL", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const href = (q: string, page: number) =>
+      router.buildLocation({ to: "/", search: { q, tag: "All", page } }).href;
+
+    expect(href("", 1)).toBe("/");
+    expect(href("", 2)).toBe("/?page=2");
+    expect(href("claude", 1)).toBe("/?q=claude");
+  });
 });

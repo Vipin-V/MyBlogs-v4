@@ -1,6 +1,6 @@
 import { getRequestOrigin } from "@/lib/origin.functions";
 import { Suspense } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Clock, X } from "lucide-react";
 import { getPosts } from "@/lib/wisp.functions";
@@ -9,6 +9,7 @@ import { CrossMark } from "@/components/site-chrome";
 import { Button } from "@/components/ui/button";
 import { selectPosts } from "@/lib/blog-utils";
 import { BlurImage } from "@/components/blur-image";
+import { edgeCacheHeaders } from "@/lib/edge-cache";
 
 const postsQueryOptions = queryOptions({
   queryKey: ["posts"],
@@ -22,6 +23,9 @@ export const Route = createFileRoute("/")({
     tag: "All",
     page: typeof search["page"] === "number" && Number.isFinite(search["page"]) ? search["page"] : 1,
   }),
+  // Keeps "/" clean: without this the server redirects it to /?q=&tag=All&page=1.
+  search: { middlewares: [stripSearchParams({ q: "", tag: "All", page: 1 })] },
+  headers: edgeCacheHeaders,
   loaderDeps: ({ search }) => ({ q: search.q, page: search.page }),
   // Await posts so the first HTML already holds the cards and LCP image (streaming them cost ~2s of LCP render delay).
   loader: async ({ context, deps }) => {
